@@ -62,7 +62,7 @@ const configuration_workflow = () =>
                 attributes: { mode: "text/html" },
                 showIf: { output_type: "HTML" },
                 sublabel:
-                  "Use interpolations (<code>{{ }}</code>) to access query result in he <code>rows</code> variable. Example: <code>&lt;script&gt;const rows = {{ JSON.stringify(rows) }}&lt;/script&gt;</code>",
+                  "Use interpolations (<code>{{ }}</code>) to access query result in the <code>rows</code> variable and the current locale in <code>locale</code>. Example: <code>&lt;script&gt;const rows = {{ JSON.stringify(rows) }}&lt;/script&gt;</code>",
               },
               {
                 name: "html_code",
@@ -71,7 +71,7 @@ const configuration_workflow = () =>
                 attributes: { mode: "text/html" },
                 showIf: { output_type: "HTML with handlebars" },
                 sublabel:
-                  "Use handlebars to access query result in the <code>rows</code> variable. Example: <code>{{#each rows}}&lt;h1&gt;{{this.name}}&lt;/h1&gt;{{/each}}</code>",
+                  "Use handlebars to access query result in the <code>rows</code> variable and the current locale in <code>locale</code>. Example: <code>{{#each rows}}&lt;h1&gt;{{this.name}}&lt;/h1&gt;{{/each}}</code>",
               },
             ],
           });
@@ -117,18 +117,19 @@ const run = async (
     await client.query(`ROLLBACK;`);
     if (!is_sqlite) client.release(true);
   }
+  const locale = req?.getLocale?.();
   switch (output_type) {
     case "HTML":
       return interpolate(
         html_code,
-        { rows: qres.rows },
+        { rows: qres.rows, locale },
         req.user,
         `HTML code interpolation in view ${viewname}`,
       );
     //return template();
     case "HTML with handlebars":
       const template = Handlebars.compile(html_code || "");
-      return template({ rows: qres.rows });
+      return template({ rows: qres.rows, locale });
     case "JSON":
       return `<pre>${JSON.stringify(qres.rows, null, 2)}</pre>`;
 
